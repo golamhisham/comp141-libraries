@@ -8,7 +8,9 @@ import json
 import os
 import sys
 import urllib
+from urllib.parse import urlparse
 
+from client.api.assignment import Settings
 from client.api.notebook import Notebook
 from IPython.display import display, Markdown, Latex
 
@@ -33,6 +35,22 @@ _TEMPLATE_FNAME = '.template.ok'
 _EP_FNAME = '.141_endpoint'
 _EP_PLACEHOLDER = '<#endpoint#>'
 _OK_REFRESH_TOKEN_PATH = '.config/ok/auth_refresh'
+_OK_SERVER = os.environ.get('RHOKPY_OK_SERVER', 'rhokpy.com')
+
+def _normalize_ok_server(server):
+    """Return host[:port] for the OK client server setting."""
+    value = (server or '').strip().rstrip('/')
+    if not value:
+        return 'rhokpy.com'
+    if '://' in value:
+        parsed = urlparse(value)
+        return parsed.netloc or value
+    return value
+
+def _make_notebook(okfile):
+    """Create an OK Notebook configured for RhOKPY by default."""
+    args = Settings(server=_normalize_ok_server(_OK_SERVER))
+    return Notebook(okfile, cmd_args=args)
 
 def _get_endpoints_file(fname):
     """Returns prof->endpoint map from file, or None."""
@@ -113,7 +131,7 @@ def _force_login(okfile, ignore_cache, ok_force, ok_inline):
     global _ok
     _ok = None
     _validate_or_create(okfile, ignore_cache)
-    _ok = Notebook(okfile)
+    _ok = _make_notebook(okfile)
     _ok.auth(inline=ok_inline, force=ok_force)
 
 def ok_login(okfile, ignore_cache=False, ok_force=False, ok_inline=True):
