@@ -36,6 +36,7 @@ _EP_FNAME = '.141_endpoint'
 _EP_PLACEHOLDER = '<#endpoint#>'
 _OK_REFRESH_TOKEN_PATH = '.config/ok/auth_refresh'
 _OK_SERVER = os.environ.get('RHOKPY_OK_SERVER', 'rhokpy.com')
+_OK_NOTEBOOK_MODE = os.environ.get('RHOKPY_NOTEBOOK_MODE', 'jupyterlab')
 
 def _normalize_ok_server(server):
     """Return host[:port] for the OK client server setting."""
@@ -50,7 +51,7 @@ def _normalize_ok_server(server):
 def _make_notebook(okfile):
     """Create an OK Notebook configured for RhOKPY by default."""
     args = Settings(server=_normalize_ok_server(_OK_SERVER))
-    return Notebook(okfile, cmd_args=args)
+    return Notebook(okfile, cmd_args=args, mode=_OK_NOTEBOOK_MODE)
 
 def _get_endpoints_file(fname):
     """Returns prof->endpoint map from file, or None."""
